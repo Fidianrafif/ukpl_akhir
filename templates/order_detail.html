@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.id }} - TokoKu{% endblock %}
+{% block content %}
+<div class="container" style="max-width:700px;">
+  <a href="{{ url_for('orders') }}" style="color:var(--muted);font-size:.9rem;">← Kembali</a>
+
+  <div style="margin-top:1.5rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.75rem;">
+    <h1 style="font-family:'Syne',sans-serif;font-weight:800;">Order #{{ order.id }}</h1>
+    <div style="display:flex;gap:.5rem;align-items:center;">
+      <span class="badge badge-{{ order.status }}">{{ order.status }}</span>
+      {% if order.payment_status == 'paid' %}
+        <span class="badge" style="background:#1a3a2a;color:#4caf82;">✅ Lunas</span>
+      {% else %}
+        <span class="badge" style="background:#3a1a1a;color:#e85d26;">⏳ Belum Bayar</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Info Order -->
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="card-body">
+      <div style="color:var(--muted);font-size:.85rem;margin-bottom:.75rem;">{{ order.created_at.strftime('%d %B %Y, %H:%M') }}</div>
+      <div style="margin-bottom:.5rem;"><strong>Alamat:</strong> {{ order.address }}</div>
+      <div style="display:flex;gap:2rem;flex-wrap:wrap;">
+        <div>
+          <span style="color:var(--muted);font-size:.85rem;">Metode Pembayaran</span><br>
+          {% if order.payment_method == 'cod' %}
+            <strong>🚚 COD (Bayar di Tempat)</strong>
+          {% elif order.payment_method == 'transfer' %}
+            <strong>🏦 Transfer Bank</strong>
+          {% elif order.payment_method == 'ewallet' %}
+            <strong>💳 E-Wallet
+              {% if order.ewallet_type %}({{ order.ewallet_type|upper }}){% endif %}
+            </strong>
+          {% endif %}
+        </div>
+        {% if order.payment_proof %}
+        <div>
+          <span style="color:var(--muted);font-size:.85rem;">Referensi Pembayaran</span><br>
+          <strong>{{ order.payment_proof }}</strong>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Items -->
+  <div class="card" style="margin-bottom:1rem;">
+    <table>
+      <thead><tr><th>Produk</th><th>Harga Satuan</th><th>Qty</th><th>Subtotal</th></tr></thead>
+      <tbody>
+        {% for item in order.items %}
+        <tr>
+          <td>{{ item.product.name }}</td>
+          <td>Rp {{ "{:,.0f}".format(item.price) }}</td>
+          <td>{{ item.quantity }}</td>
+          <td style="color:var(--accent);font-weight:600;">Rp {{ "{:,.0f}".format(item.price * item.quantity) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="text-align:right;font-size:1.2rem;font-weight:700;margin-bottom:1.5rem;">
+    Total: <span style="color:var(--accent);">Rp {{ "{:,.0f}".format(order.total_price) }}</span>
+  </div>
+
+  <!-- Panel Pembayaran -->
+  {% if order.payment_status == 'unpaid' and order.user_id == session.get('user_id') %}
+  <div class="card">
+    <div class="card-body">
+      <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;">
+        {% if order.payment_method == 'cod' %}🚚 Konfirmasi Pesanan COD
+        {% elif order.payment_method == 'transfer' %}🏦 Konfirmasi Transfer Bank
+        {% elif order.payment_method == 'ewallet' %}💳 Konfirmasi Pembayaran E-Wallet
+        {% endif %}
+      </h3>
+
+      <form method="POST" action="{{ url_for('confirm_payment', order_id=order.id) }}">
+
+        {% if order.payment_method == 'cod' %}
+          <div style="background:#1a1a0a;border:1px solid #3a3a0a;border-radius:10px;padding:1rem;margin-bottom:1rem;font-size:.9rem;">
+            <p>✅ Bayar <strong style="color:var(--accent);">Rp {{ "{:,.0f}".format(order.total_price) }}</strong> ke kurir saat barang tiba.</p>
+            <p style="color:var(--muted);margin-top:.5rem;">Klik tombol di bawah untuk konfirmasi pesanan.</p>
+          </div>
+          <button type="submit" class="btn btn-accent" style="width:100%;padding:.75rem;">✅ Konfirmasi Pesanan COD</button>
+
+        {% elif order.payment_method == 'transfer' %}
+          <div style="background:#0a1a2a;border:1px solid #0a2a3a;border-radius:10px;padding:1rem;margin-bottom:1rem;font-size:.9rem;">
+            <p style="font-weight:700;margin-bottom:.5rem;">Transfer ke salah satu rekening:</p>
+            <div style="display:grid;gap:.35rem;">
+              <div>🏦 BCA: <strong>1234-5678-9012</strong> a/n TokoKu</div>
+              <div>🏦 BRI: <strong>0987-6543-2100</strong> a/n TokoKu</div>
+              <div>🏦 Mandiri: <strong>1122-3344-5566</strong> a/n TokoKu</div>
+            </div>
+            <p style="margin-top:.5rem;color:var(--accent);">Jumlah: <strong>Rp {{ "{:,.0f}".format(order.total_price) }}</strong></p>
+          </div>
+          <div class="form-group">
+            <label>Nomor Referensi / Kode Unik Transfer</label>
+            <input type="text" name="proof_note" placeholder="Contoh: TRF20260601-BCA-123456" required>
+          </div>
+          <button type="submit" class="btn btn-accent" style="width:100%;padding:.75rem;">✅ Konfirmasi Sudah Transfer</button>
+
+        {% elif order.payment_method == 'ewallet' %}
+          <div style="background:#1a0a2a;border:1px solid #2a0a3a;border-radius:10px;padding:1rem;margin-bottom:1rem;font-size:.9rem;">
+            <p style="font-weight:700;margin-bottom:.5rem;">Transfer ke nomor e-wallet:</p>
+            <div>
+              {% if order.ewallet_type == 'gopay' %}🟢 GoPay{% elif order.ewallet_type == 'ovo' %}🟣 OVO{% else %}🔵 Dana{% endif %}:
+              <strong>0812-3456-7890</strong> (a/n TokoKu)
+            </div>
+            <p style="margin-top:.5rem;color:var(--accent);">Jumlah: <strong>Rp {{ "{:,.0f}".format(order.total_price) }}</strong></p>
+          </div>
+          <div class="form-group">
+            <label>Kode / ID Transaksi E-Wallet</label>
+            <input type="text" name="ewallet_code" placeholder="Contoh: GPN-20260601-ABCDEF" required>
+          </div>
+          <button type="submit" class="btn btn-accent" style="width:100%;padding:.75rem;">✅ Konfirmasi Pembayaran E-Wallet</button>
+        {% endif %}
+
+      </form>
+    </div>
+  </div>
+  {% elif order.payment_status == 'paid' %}
+  <div style="background:#1a3a2a;border:1px solid #4caf82;border-radius:10px;padding:1rem;text-align:center;">
+    <div style="font-size:2rem;">✅</div>
+    <div style="font-weight:700;color:#4caf82;margin-top:.5rem;">Pembayaran Dikonfirmasi</div>
+    <div style="color:var(--muted);font-size:.85rem;margin-top:.25rem;">Pesanan kamu sedang diproses.</div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

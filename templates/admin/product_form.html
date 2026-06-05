@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}{% if product %}Edit{% else %}Tambah{% endif %} Produk - Admin{% endblock %}
+{% block content %}
+<div class="container" style="max-width:600px;">
+  <a href="{{ url_for('admin_products') }}" style="color:var(--muted);font-size:.9rem;">← Kembali</a>
+  <h1 style="font-family:'Syne',sans-serif;font-weight:800;margin:1rem 0 1.5rem;">
+    {% if product %}Edit{% else %}Tambah{% endif %} Produk
+  </h1>
+  <div class="card"><div class="card-body">
+    <form method="POST" enctype="multipart/form-data">
+
+      <div class="form-group">
+        <label>Nama Produk *</label>
+        <input type="text" name="name" value="{{ product.name if product else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label>Deskripsi</label>
+        <textarea name="description">{{ product.description if product else '' }}</textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Harga (Rp) *</label>
+          <input type="number" name="price" value="{{ product.price if product else '' }}" min="0" step="1000" required>
+        </div>
+        <div class="form-group">
+          <label>Stok</label>
+          <input type="number" name="stock" value="{{ product.stock if product else 0 }}" min="0">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Kategori</label>
+        <input type="text" name="category" value="{{ product.category if product else '' }}" placeholder="Elektronik, Aksesoris, dll">
+      </div>
+
+      <!-- Gambar -->
+      <div style="background:#111;border:1px solid var(--border);border-radius:10px;padding:1.25rem;margin-bottom:1.25rem;">
+        <p style="font-weight:600;margin-bottom:1rem;font-size:.95rem;">🖼️ Gambar Produk</p>
+
+        <!-- Preview gambar saat ini -->
+        {% if product and product.image_url %}
+        <div style="margin-bottom:1rem;">
+          <p style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem;">Gambar saat ini:</p>
+          <img src="{{ product.image_url }}" alt="Gambar produk"
+               style="width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
+        </div>
+        {% endif %}
+
+        <!-- Upload file -->
+        <div class="form-group" style="margin-bottom:.75rem;">
+          <label>Upload Gambar (JPG/PNG/GIF/WebP, maks 5MB)</label>
+          <input type="file" name="image_file" accept="image/*" id="imageFile"
+                 style="padding:.5rem;cursor:pointer;" onchange="previewImage(this)">
+          <div id="imagePreview" style="margin-top:.75rem;display:none;">
+            <p style="font-size:.8rem;color:var(--muted);margin-bottom:.4rem;">Preview:</p>
+            <img id="previewImg" style="width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--accent);">
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div style="display:flex;align-items:center;gap:.75rem;margin:.75rem 0;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="color:var(--muted);font-size:.8rem;">atau</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+
+        <!-- URL gambar -->
+        <div class="form-group" style="margin-bottom:0;">
+          <label>URL Gambar dari Internet</label>
+          <input type="text" name="image_url" id="imageUrl"
+                 value="{{ product.image_url if product and product.image_url and not product.image_url.startswith('/static/uploads') else '' }}"
+                 placeholder="https://example.com/gambar-produk.jpg"
+                 oninput="previewUrl(this.value)">
+          <p style="font-size:.75rem;color:var(--muted);margin-top:.35rem;">
+            💡 Upload file lebih diutamakan daripada URL
+          </p>
+        </div>
+      </div>
+
+      {% if product %}
+      <div class="form-group" style="display:flex;align-items:center;gap:.5rem;">
+        <input type="checkbox" name="is_active" id="is_active"
+               {% if product.is_active %}checked{% endif %} style="width:auto;">
+        <label for="is_active" style="margin:0;color:var(--text);">Produk aktif</label>
+      </div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-accent" style="width:100%;padding:.75rem;">Simpan Produk</button>
+    </form>
+  </div></div>
+</div>
+
+<script>
+function previewImage(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('previewImg').src = e.target.result;
+      document.getElementById('imagePreview').style.display = 'block';
+    };
+    reader.readAsDataURL(input.files[0]);
+    // Kosongkan URL field
+    document.getElementById('imageUrl').value = '';
+  }
+}
+function previewUrl(url) {
+  if (url) {
+    // Reset file input
+    document.getElementById('imageFile').value = '';
+    document.getElementById('imagePreview').style.display = 'none';
+  }
+}
+</script>
+{% endblock %}

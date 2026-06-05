@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TokoKu{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0d0d; --surface: #1a1a1a; --border: #2a2a2a;
+      --accent: #f0c040; --accent2: #e85d26;
+      --text: #f0ede8; --muted: #888;
+      --success: #4caf82; --danger: #e85d26; --info: #5b8dee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* NAV */
+    nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+    .nav-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; color: var(--accent); letter-spacing: -0.5px; }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+    .nav-links a { color: var(--muted); font-size: 0.9rem; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .btn { display: inline-block; padding: .5rem 1.2rem; border-radius: 6px; font-weight: 600; font-size: .875rem; cursor: pointer; border: none; transition: all .2s; text-align: center; }
+    .btn-accent { background: var(--accent); color: #0d0d0d; }
+    .btn-accent:hover { background: #ffd060; text-decoration: none; color: #0d0d0d; }
+    .btn-outline { border: 1px solid var(--border); background: transparent; color: var(--text); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { opacity: .85; text-decoration: none; }
+    .btn-sm { padding: .35rem .8rem; font-size: .8rem; }
+
+    /* LAYOUT */
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+    /* FLASH */
+    .flash-container { max-width: 1200px; margin: 1rem auto 0; padding: 0 2rem; }
+    .alert { padding: .75rem 1rem; border-radius: 8px; margin-bottom: .5rem; font-size: .9rem; }
+    .alert-success { background: #1a3a2a; border: 1px solid var(--success); color: var(--success); }
+    .alert-danger  { background: #3a1a1a; border: 1px solid var(--danger);  color: var(--danger); }
+    .alert-warning { background: #3a2a0a; border: 1px solid var(--accent);  color: var(--accent); }
+    .alert-info    { background: #1a2a3a; border: 1px solid var(--info);    color: var(--info); }
+
+    /* CARD */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .card-body { padding: 1.5rem; }
+
+    /* TABLE */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); font-size: .9rem; }
+    th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; }
+    tr:last-child td { border-bottom: none; }
+
+    /* FORM */
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: .4rem; font-weight: 500; }
+    input[type=text], input[type=email], input[type=password], input[type=number], textarea, select {
+      width: 100%; padding: .65rem .9rem; background: #111; border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-family: inherit; font-size: .9rem; transition: border .2s;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 90px; }
+
+    /* BADGE */
+    .badge { display: inline-block; padding: .2rem .6rem; border-radius: 20px; font-size: .75rem; font-weight: 600; }
+    .badge-pending    { background: #3a2a0a; color: var(--accent); }
+    .badge-processing { background: #1a2a3a; color: var(--info); }
+    .badge-shipped    { background: #2a1a3a; color: #b57bee; }
+    .badge-delivered  { background: #1a3a2a; color: var(--success); }
+    .badge-cancelled  { background: #3a1a1a; color: var(--danger); }
+
+    /* GRID */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+
+    /* PRODUCT CARD */
+    .product-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color .2s, transform .2s; }
+    .product-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .product-img { width: 100%; height: 160px; background: linear-gradient(135deg, #1f1f1f 0%, #2a2a2a 100%); display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+    .product-info { padding: 1rem; }
+    .product-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: .25rem; }
+    .product-cat  { font-size: .75rem; color: var(--muted); margin-bottom: .5rem; }
+    .product-price { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+    .product-stock { font-size: .75rem; color: var(--muted); }
+
+    /* PAGE HEADER */
+    .page-header { margin-bottom: 2rem; }
+    .page-header h1 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2rem; }
+    .page-header p  { color: var(--muted); margin-top: .25rem; }
+
+    /* STAT CARD */
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+    .stat-value { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; }
+    .stat-label { color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="{{ url_for('index') }}" class="nav-brand">🛒 TokoKu</a>
+  <div class="nav-links">
+    <a href="{{ url_for('index') }}">Produk</a>
+    {% if session.get('user_id') %}
+      <a href="{{ url_for('cart') }}">Keranjang</a>
+      <a href="{{ url_for('orders') }}">Pesanan</a>
+      {% if session.get('is_admin') %}
+        <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+      {% endif %}
+      <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+    {% else %}
+      <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Login</a>
+      <a href="{{ url_for('register') }}" class="btn btn-accent btn-sm">Daftar</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="flash-container">
+  {% for cat, msg in get_flashed_messages(with_categories=True) %}
+    <div class="alert alert-{{ cat }}">{{ msg }}</div>
+  {% endfor %}
+</div>
+
+{% block content %}{% endblock %}
+</body>
+</html>

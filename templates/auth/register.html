@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Daftar - TokoKu{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:center;align-items:center;min-height:70vh;">
+  <div style="width:100%;max-width:400px;padding:1rem;">
+    <h1 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.8rem;text-align:center;margin-bottom:2rem;">Buat Akun Baru</h1>
+    <div class="card"><div class="card-body">
+      <form method="POST">
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" name="name" placeholder="Nama kamu" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="email@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Min. 6 karakter" required>
+        </div>
+        <button type="submit" class="btn btn-accent" style="width:100%;padding:.75rem;margin-top:.5rem;">Daftar</button>
+      </form>
+      <p style="text-align:center;margin-top:1.5rem;color:var(--muted);font-size:.9rem;">
+        Sudah punya akun? <a href="{{ url_for('login') }}">Masuk</a>
+      </p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

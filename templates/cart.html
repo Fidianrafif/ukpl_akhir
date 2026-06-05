@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}Keranjang - TokoKu{% endblock %}
+{% block content %}
+<div class="container" style="max-width:800px;">
+  <div class="page-header"><h1>Keranjang Belanja</h1></div>
+  {% if items %}
+  <div class="card" style="margin-bottom:1.5rem;">
+    <table>
+      <thead><tr><th>Produk</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th><th></th></tr></thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><strong>{{ item.product.name }}</strong></td>
+          <td>Rp {{ "{:,.0f}".format(item.product.price) }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('update_cart', item_id=item.id) }}" style="display:inline;">
+              <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}" style="width:70px;" onchange="this.form.submit()">
+            </form>
+          </td>
+          <td style="color:var(--accent);font-weight:600;">Rp {{ "{:,.0f}".format(item.product.price * item.quantity) }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('remove_from_cart', item_id=item.id) }}">
+              <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+        <span style="font-size:1.1rem;color:var(--muted);">Total:</span>
+        <span style="font-size:1.5rem;font-weight:800;color:var(--accent);">Rp {{ "{:,.0f}".format(total) }}</span>
+      </div>
+
+      <form method="POST" action="{{ url_for('checkout') }}" id="checkoutForm">
+        <div class="form-group">
+          <label>Alamat Pengiriman</label>
+          <textarea name="address" placeholder="Masukkan alamat lengkap..." required></textarea>
+        </div>
+
+        <!-- Pilih Metode Pembayaran -->
+        <div class="form-group">
+          <label>Metode Pembayaran</label>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:.5rem;">
+
+            <label style="cursor:pointer;">
+              <input type="radio" name="payment_method" value="cod" checked style="display:none;" onchange="showPaymentDetail(this.value)">
+              <div class="pay-option" id="opt-cod" style="border:2px solid var(--accent);border-radius:10px;padding:1rem;text-align:center;background:#1a1a0a;">
+                <div style="font-size:1.8rem;">🚚</div>
+                <div style="font-weight:700;font-size:.9rem;margin-top:.3rem;">COD</div>
+                <div style="font-size:.75rem;color:var(--muted);">Bayar di tempat</div>
+              </div>
+            </label>
+
+            <label style="cursor:pointer;">
+              <input type="radio" name="payment_method" value="transfer" style="display:none;" onchange="showPaymentDetail(this.value)">
+              <div class="pay-option" id="opt-transfer" style="border:2px solid var(--border);border-radius:10px;padding:1rem;text-align:center;">
+                <div style="font-size:1.8rem;">🏦</div>
+                <div style="font-weight:700;font-size:.9rem;margin-top:.3rem;">Transfer Bank</div>
+                <div style="font-size:.75rem;color:var(--muted);">BCA / BRI / Mandiri</div>
+              </div>
+            </label>
+
+            <label style="cursor:pointer;">
+              <input type="radio" name="payment_method" value="ewallet" style="display:none;" onchange="showPaymentDetail(this.value)">
+              <div class="pay-option" id="opt-ewallet" style="border:2px solid var(--border);border-radius:10px;padding:1rem;text-align:center;">
+                <div style="font-size:1.8rem;">💳</div>
+                <div style="font-weight:700;font-size:.9rem;margin-top:.3rem;">E-Wallet</div>
+                <div style="font-size:.75rem;color:var(--muted);">GoPay / OVO / Dana</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Detail COD -->
+        <div id="detail-cod" style="background:#1a1a0a;border:1px solid #3a3a0a;border-radius:10px;padding:1rem;margin-bottom:1rem;">
+          <p style="color:var(--accent);font-size:.9rem;">✅ Bayar langsung ke kurir saat barang tiba. Pastikan ada uang pas.</p>
+        </div>
+
+        <!-- Detail Transfer Bank -->
+        <div id="detail-transfer" style="display:none;background:#0a1a2a;border:1px solid #0a2a3a;border-radius:10px;padding:1rem;margin-bottom:1rem;">
+          <p style="font-weight:700;margin-bottom:.75rem;font-size:.9rem;">🏦 Rekening Tujuan:</p>
+          <div style="display:grid;gap:.5rem;font-size:.9rem;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">BCA</span><strong>1234-5678-9012 a/n TokoKu</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">BRI</span><strong>0987-6543-2100 a/n TokoKu</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Mandiri</span><strong>1122-3344-5566 a/n TokoKu</strong></div>
+          </div>
+          <p style="margin-top:.75rem;font-size:.8rem;color:var(--muted);">Transfer sesuai total. Konfirmasi di halaman detail order setelah transfer.</p>
+        </div>
+
+        <!-- Detail E-Wallet -->
+        <div id="detail-ewallet" style="display:none;background:#1a0a2a;border:1px solid #2a0a3a;border-radius:10px;padding:1rem;margin-bottom:1rem;">
+          <p style="font-weight:700;margin-bottom:.75rem;font-size:.9rem;">💳 Pilih E-Wallet:</p>
+          <div style="display:flex;gap:.75rem;">
+            {% for ew in [('gopay','🟢','GoPay'),('ovo','🟣','OVO'),('dana','🔵','Dana')] %}
+            <label style="cursor:pointer;flex:1;">
+              <input type="radio" name="ewallet_type" value="{{ ew[0] }}" style="display:none;" onchange="selectEwallet(this)">
+              <div class="ew-option" id="ew-{{ ew[0] }}" style="border:2px solid var(--border);border-radius:8px;padding:.75rem;text-align:center;font-size:.9rem;">
+                <div style="font-size:1.4rem;">{{ ew[1] }}</div>
+                <div style="font-weight:600;margin-top:.2rem;">{{ ew[2] }}</div>
+              </div>
+            </label>
+            {% endfor %}
+          </div>
+          <p style="margin-top:.75rem;font-size:.8rem;color:var(--muted);">Nomor: <strong>0812-3456-7890</strong> (a/n TokoKu). Konfirmasi setelah transfer.</p>
+        </div>
+
+        <button type="submit" class="btn btn-accent" style="width:100%;padding:.75rem;">Buat Pesanan →</button>
+      </form>
+    </div>
+  </div>
+
+  {% else %}
+  <div style="text-align:center;padding:4rem 0;">
+    <div style="font-size:4rem;margin-bottom:1rem;">🛒</div>
+    <p style="color:var(--muted);">Keranjang masih kosong.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-accent" style="margin-top:1rem;">Mulai Belanja</a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function showPaymentDetail(val) {
+  ['cod','transfer','ewallet'].forEach(m => {
+    document.getElementById('detail-' + m).style.display = m === val ? 'block' : 'none';
+    const opt = document.getElementById('opt-' + m);
+    opt.style.border = m === val ? '2px solid var(--accent)' : '2px solid var(--border)';
+    opt.style.background = m === val ? '#1a1a0a' : 'transparent';
+  });
+}
+function selectEwallet(input) {
+  document.querySelectorAll('.ew-option').forEach(el => {
+    el.style.border = '2px solid var(--border)';
+    el.style.background = 'transparent';
+  });
+  const el = document.getElementById('ew-' + input.value);
+  el.style.border = '2px solid var(--accent)';
+  el.style.background = '#1a1a0a';
+}
+// Setup click on payment cards
+document.querySelectorAll('[id^="opt-"]').forEach(card => {
+  card.addEventListener('click', function() {
+    const method = this.id.replace('opt-', '');
+    document.querySelector(`input[value="${method}"]`).checked = true;
+    showPaymentDetail(method);
+  });
+});
+</script>
+{% endblock %}

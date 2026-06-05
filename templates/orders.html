@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Pesanan Saya - TokoKu{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header"><h1>Pesanan Saya</h1></div>
+  {% if orders %}
+  <div class="card">
+    <table>
+      <thead><tr><th>ID</th><th>Tanggal</th><th>Total</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td>#{{ o.id }}</td>
+          <td>{{ o.created_at.strftime('%d %b %Y %H:%M') }}</td>
+          <td style="color:var(--accent);font-weight:600;">Rp {{ "{:,.0f}".format(o.total_price) }}</td>
+          <td><span class="badge badge-{{ o.status }}">{{ o.status }}</span></td>
+          <td><a href="{{ url_for('order_detail', order_id=o.id) }}" class="btn btn-outline btn-sm">Detail</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color:var(--muted);text-align:center;padding:4rem 0;">Belum ada pesanan.</p>
+  {% endif %}
+</div>
+{% endblock %}
